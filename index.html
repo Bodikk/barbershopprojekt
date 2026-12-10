@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barbershop – rezervační systém (prototyp TO-BE)</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">✂</span>
+      <div>
+        <div class="brand-name">Barbershop</div>
+        <div class="brand-sub">rezervační systém · prototyp procesu TO-BE</div>
+      </div>
+    </div>
+    <div class="clock" aria-label="Simulované hodiny">
+      <div class="clock-label">Simulovaný čas</div>
+      <div class="clock-now" id="clock-now"></div>
+      <div class="clock-buttons">
+        <button type="button" data-action="advance" data-min="15">+15 min</button>
+        <button type="button" data-action="advance" data-min="60">+1 h</button>
+        <button type="button" data-action="advance" data-min="1440">+1 den</button>
+        <form id="jump-form" class="jump">
+          <label class="sr-only" for="jump-to">Přejít na čas</label>
+          <input type="datetime-local" id="jump-to" name="to" required>
+          <button type="submit">Přejít</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="zakaznik">Zákazník</button>
+    <button type="button" role="tab" data-tab="barber">Barber</button>
+    <button type="button" role="tab" data-tab="provozovatel">Provozovatel</button>
+    <button type="button" role="tab" data-tab="system">Systém <span class="count" id="msg-count"></span></button>
+    <span class="tabs-spacer"></span>
+    <button type="button" class="link" data-action="reset">Obnovit ukázková data</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <main id="view"></main>
+
+  <footer class="foot">
+    Prototyp k úloze Ú6 (OMO1) · Bohdan Jakubyšyn, Vojtěch Kocourek · data se ukládají jen v tomto prohlížeči (localStorage) ·
+    e-mail, SMS a platební brána jsou simulované
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

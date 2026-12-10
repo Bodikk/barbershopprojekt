@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_TOBE" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Claude" exporterVersion="1.1">
+  <bpmn:collaboration id="Collaboration_TOBE">
+    <bpmn:participant id="Participant_Customer" name="Zákazník (externí účastník)" />
+    <bpmn:participant id="Participant_Barbershop" name="Barbershop" processRef="Process_TOBE" />
+    <bpmn:messageFlow id="MF_Online" name="Online požadavek" sourceRef="Participant_Customer" targetRef="Start_Online" />
+    <bpmn:messageFlow id="MF_Telefon" name="Telefonický / osobní požadavek" sourceRef="Participant_Customer" targetRef="Start_Telefon" />
+    <bpmn:messageFlow id="MF_Nabidka" name="Nabídka 3 termínů" sourceRef="Task_Nabidka" targetRef="Participant_Customer" />
+    <bpmn:messageFlow id="MF_Vyber" name="Výběr termínu" sourceRef="Participant_Customer" targetRef="Recv_Vyber" />
+    <bpmn:messageFlow id="MF_Pripominka" name="Připomínka s odkazem" sourceRef="Task_Pripominka" targetRef="Participant_Customer" />
+    <bpmn:messageFlow id="MF_Odkaz" name="Platební odkaz na zálohu" sourceRef="Task_VyzadatZalohu" targetRef="Participant_Customer" />
+    <bpmn:messageFlow id="MF_Uhrada" name="Úhrada zálohy" sourceRef="Participant_Customer" targetRef="Recv_Uhrada" />
+    <bpmn:messageFlow id="MF_Potvrzeni" name="Potvrzení a pozvánka" sourceRef="Task_Potvrzeni" targetRef="Participant_Customer" />
+    <bpmn:messageFlow id="MF_Zmena" name="Žádost o změnu termínu" sourceRef="Participant_Customer" targetRef="Catch_Zmena" />
+    <bpmn:messageFlow id="MF_Zruseni" name="Žádost o zrušení" sourceRef="Participant_Customer" targetRef="Catch_Zruseni" />
+    <bpmn:messageFlow id="MF_PotvrzeniZruseni" name="Potvrzení zrušení" sourceRef="Task_PotvrditZruseni" targetRef="Participant_Customer" />
+    <bpmn:messageFlow id="MF_Platba" name="Platba za službu" sourceRef="Participant_Customer" targetRef="Task_Platba" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_TOBE" name="Rezervace a obsluha zákazníka (TO-BE)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_TOBE">
+      <bpmn:lane id="Lane_System" name="Rezervační systém (automaticky)">
+        <bpmn:flowNodeRef>Start_Online</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Link_Catch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Merge1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Overit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Volny</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Podminky</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Zaloha</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Merge2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Zablokovat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Potvrzeni</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Ceka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Catch_Zmena</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Uvolnit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Link_Throw2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Catch_Termin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Catch_Zruseni</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Storno</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PG_Split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PotvrditZruseni</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Cekaci</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PG_Join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Zruseno</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Nabidka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Recv_Vyber</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Bnd_Vyber</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Nevznikla</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Link_Throw1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VyzadatZalohu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Recv_Uhrada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Bnd_Uhrada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UvolnitSlot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Zaloha</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Nedostavil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Nedostavil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Sub_Pripominka</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Barber" name="Barber">
+        <bpmn:flowNodeRef>Start_Telefon</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Zadat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Prichod</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Bnd_Tolerance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Sluzba</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Platba</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Uzavrit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Dokonceno</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Provozovatel" name="Provozovatel / správce">
+        <bpmn:flowNodeRef>Start_Mesic</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Metriky</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Pravidla</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Pravidla</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Online" name="Online požadavek na rezervaci">
+      <bpmn:outgoing>F_01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_1" />
+    </bpmn:startEvent>
+    <bpmn:intermediateCatchEvent id="Link_Catch" name="Znovu ověřit dostupnost">
+      <bpmn:outgoing>F_04</bpmn:outgoing>
+      <bpmn:linkEventDefinition id="LinkDef_2" name="Znovu ověřit dostupnost" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="GW_Merge1">
+      <bpmn:incoming>F_01</bpmn:incoming>
+      <bpmn:incoming>F_03</bpmn:incoming>
+      <bpmn:incoming>F_04</bpmn:incoming>
+      <bpmn:outgoing>F_05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Overit" name="Automaticky ověřit dostupnost termínu">
+      <bpmn:incoming>F_05</bpmn:incoming>
+      <bpmn:outgoing>F_06</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Volny" name="Je termín volný?">
+      <bpmn:incoming>F_06</bpmn:incoming>
+      <bpmn:outgoing>F_07</bpmn:outgoing>
+      <bpmn:outgoing>F_08</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:businessRuleTask id="Task_Podminky" name="Určit podmínky rezervace (pravidla DMN)">
+      <bpmn:documentation>Rozhodovací tabulka „Podmínky rezervace“ (soubor barbershop_to_be.dmn).</bpmn:documentation>
+      <bpmn:incoming>F_07</bpmn:incoming>
+      <bpmn:outgoing>F_09</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="GW_Zaloha" name="Vyžadována záloha?">
+      <bpmn:incoming>F_09</bpmn:incoming>
+      <bpmn:outgoing>F_10</bpmn:outgoing>
+      <bpmn:outgoing>F_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_Merge2">
+      <bpmn:incoming>F_10</bpmn:incoming>
+      <bpmn:incoming>F_13</bpmn:incoming>
+      <bpmn:outgoing>F_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Zablokovat" name="Zablokovat slot a vytvořit rezervaci">
+      <bpmn:incoming>F_16</bpmn:incoming>
+      <bpmn:outgoing>F_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Task_Potvrzeni" name="Odeslat potvrzení a kalendářní pozvánku">
+      <bpmn:incoming>F_17</bpmn:incoming>
+      <bpmn:outgoing>F_18</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="GW_Ceka" name="Co nastane dříve?">
+      <bpmn:incoming>F_18</bpmn:incoming>
+      <bpmn:outgoing>F_22</bpmn:outgoing>
+      <bpmn:outgoing>F_25</bpmn:outgoing>
+      <bpmn:outgoing>F_33</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Catch_Zmena" name="Žádost o změnu termínu">
+      <bpmn:incoming>F_22</bpmn:incoming>
+      <bpmn:outgoing>F_23</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_3" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Task_Uvolnit" name="Uvolnit původní slot a převzít nový termín">
+      <bpmn:incoming>F_23</bpmn:incoming>
+      <bpmn:outgoing>F_24</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="Link_Throw2" name="Znovu ověřit dostupnost">
+      <bpmn:incoming>F_24</bpmn:incoming>
+      <bpmn:linkEventDefinition id="LinkDef_4" name="Znovu ověřit dostupnost" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Termin" name="Nastal sjednaný termín">
+      <bpmn:incoming>F_33</bpmn:incoming>
+      <bpmn:outgoing>F_34</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_5"><bpmn:timeDate xsi:type="bpmn:tFormalExpression">${appointmentTime}</bpmn:timeDate></bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Zruseni" name="Žádost o zrušení">
+      <bpmn:incoming>F_25</bpmn:incoming>
+      <bpmn:outgoing>F_26</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_6" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:businessRuleTask id="Task_Storno" name="Vyhodnotit storno podmínky a vyrovnat zálohu (DMN)">
+      <bpmn:documentation>Rozhodovací tabulka „Storno podmínky“ (soubor barbershop_to_be.dmn).</bpmn:documentation>
+      <bpmn:incoming>F_26</bpmn:incoming>
+      <bpmn:outgoing>F_27</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:parallelGateway id="PG_Split">
+      <bpmn:incoming>F_27</bpmn:incoming>
+      <bpmn:outgoing>F_28</bpmn:outgoing>
+      <bpmn:outgoing>F_29</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sendTask id="Task_PotvrditZruseni" name="Potvrdit zrušení zákazníkovi">
+      <bpmn:incoming>F_28</bpmn:incoming>
+      <bpmn:outgoing>F_30</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="Task_Cekaci" name="Nabídnout uvolněný slot čekací listině">
+      <bpmn:incoming>F_29</bpmn:incoming>
+      <bpmn:outgoing>F_31</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="PG_Join">
+      <bpmn:incoming>F_30</bpmn:incoming>
+      <bpmn:incoming>F_31</bpmn:incoming>
+      <bpmn:outgoing>F_32</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="End_Zruseno" name="Rezervace zrušena">
+      <bpmn:incoming>F_32</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Task_Nabidka" name="Automaticky nabídnout 3 nejbližší termíny">
+      <bpmn:incoming>F_08</bpmn:incoming>
+      <bpmn:outgoing>F_19</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Recv_Vyber" name="Čekat na výběr termínu">
+      <bpmn:incoming>F_19</bpmn:incoming>
+      <bpmn:outgoing>F_20</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:boundaryEvent id="Bnd_Vyber" name="24 h bez odpovědi" cancelActivity="true" attachedToRef="Recv_Vyber">
+      <bpmn:outgoing>F_21</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_7"><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT24H</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="End_Nevznikla" name="Rezervace nevznikla">
+      <bpmn:incoming>F_21</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateThrowEvent id="Link_Throw1" name="Znovu ověřit dostupnost">
+      <bpmn:incoming>F_20</bpmn:incoming>
+      <bpmn:linkEventDefinition id="LinkDef_8" name="Znovu ověřit dostupnost" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sendTask id="Task_VyzadatZalohu" name="Vyžádat zálohu (platební odkaz)">
+      <bpmn:incoming>F_11</bpmn:incoming>
+      <bpmn:outgoing>F_12</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Recv_Uhrada" name="Čekat na úhradu zálohy">
+      <bpmn:incoming>F_12</bpmn:incoming>
+      <bpmn:outgoing>F_13</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:boundaryEvent id="Bnd_Uhrada" name="2 h bez úhrady" cancelActivity="true" attachedToRef="Recv_Uhrada">
+      <bpmn:outgoing>F_14</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_9"><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2H</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Task_UvolnitSlot" name="Uvolnit slot">
+      <bpmn:incoming>F_14</bpmn:incoming>
+      <bpmn:outgoing>F_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Zaloha" name="Zrušeno: záloha nezaplacena">
+      <bpmn:incoming>F_15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_Nedostavil" name="Označit nedostavení se a zadržet zálohu">
+      <bpmn:incoming>F_35</bpmn:incoming>
+      <bpmn:outgoing>F_36</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Nedostavil" name="Zákazník se nedostavil">
+      <bpmn:incoming>F_36</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:subProcess id="Sub_Pripominka" name="Připomínka 24 h před termínem (běží paralelně)" triggeredByEvent="true">
+      <bpmn:startEvent id="Sub_Start" name="24 h před termínem" isInterrupting="false">
+        <bpmn:outgoing>F_44</bpmn:outgoing>
+        <bpmn:timerEventDefinition id="TimerDef_10"><bpmn:timeDate xsi:type="bpmn:tFormalExpression">${reminderTime}</bpmn:timeDate></bpmn:timerEventDefinition>
+      </bpmn:startEvent>
+      <bpmn:sendTask id="Task_Pripominka" name="Odeslat připomínku s odkazem na změnu a zrušení">
+        <bpmn:incoming>F_44</bpmn:incoming>
+        <bpmn:outgoing>F_45</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:endEvent id="Sub_End">
+        <bpmn:incoming>F_45</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="F_44" sourceRef="Sub_Start" targetRef="Task_Pripominka" />
+      <bpmn:sequenceFlow id="F_45" sourceRef="Task_Pripominka" targetRef="Sub_End" />
+    </bpmn:subProcess>
+    <bpmn:startEvent id="Start_Telefon" name="Telefonický nebo osobní požadavek">
+      <bpmn:outgoing>F_02</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_11" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Zadat" name="Zadat rezervaci přímo do aplikace">
+      <bpmn:incoming>F_02</bpmn:incoming>
+      <bpmn:outgoing>F_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Prichod" name="Označit příchod zákazníka v aplikaci">
+      <bpmn:incoming>F_34</bpmn:incoming>
+      <bpmn:outgoing>F_37</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Bnd_Tolerance" name="Tolerance 15 min" cancelActivity="true" attachedToRef="Task_Prichod">
+      <bpmn:outgoing>F_35</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_12"><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT15M</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:manualTask id="Task_Sluzba" name="Poskytnout službu">
+      <bpmn:incoming>F_37</bpmn:incoming>
+      <bpmn:outgoing>F_38</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:userTask id="Task_Platba" name="Přijmout platbu (doplatek po záloze)">
+      <bpmn:incoming>F_38</bpmn:incoming>
+      <bpmn:outgoing>F_39</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Uzavrit" name="Uzavřít návštěvu (záznam služby a platby)">
+      <bpmn:incoming>F_39</bpmn:incoming>
+      <bpmn:outgoing>F_40</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_Uzavrit"><bpmn:targetRef>DO_Zaznam</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Dokonceno" name="Návštěva dokončena">
+      <bpmn:incoming>F_40</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Start_Mesic" name="Každý měsíc">
+      <bpmn:outgoing>F_41</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_13"><bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/P1M</bpmn:timeCycle></bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Metriky" name="Vyhodnotit metriky rezervací">
+      <bpmn:incoming>F_41</bpmn:incoming>
+      <bpmn:outgoing>F_42</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DIA_Metriky"><bpmn:sourceRef>DS_System</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Pravidla" name="Upravit pravidla (záloha, storno lhůta)">
+      <bpmn:incoming>F_42</bpmn:incoming>
+      <bpmn:outgoing>F_43</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Pravidla" name="Pravidla aktualizována">
+      <bpmn:incoming>F_43</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObject_Zaznam" />
+    <bpmn:dataObjectReference id="DO_Zaznam" name="Záznam o službě a platbě" dataObjectRef="DataObject_Zaznam" />
+    <bpmn:dataStoreReference id="DS_System" name="Rezervační systém (kalendář a historie zákazníků)" />
+    <bpmn:textAnnotation id="Ann_Zapis"><bpmn:text>Jediný zápis: telefonické a osobní rezervace se zadávají ihned do aplikace, bez sešitu.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_Trias"><bpmn:text>Triáž: pravidla DMN určí zálohu podle historie zákazníka (nedostavení se, předstih rezervace).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_Storno"><bpmn:text>Pravidla DMN: zrušení včas = záloha se vrací, pozdě = propadá a zapíše se do historie.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Zapis" associationDirection="None" sourceRef="Task_Zadat" targetRef="Ann_Zapis" />
+    <bpmn:association id="Assoc_Trias" associationDirection="None" sourceRef="Task_Podminky" targetRef="Ann_Trias" />
+    <bpmn:association id="Assoc_Storno" associationDirection="None" sourceRef="Task_Storno" targetRef="Ann_Storno" />
+    <bpmn:sequenceFlow id="F_01" sourceRef="Start_Online" targetRef="GW_Merge1" />
+    <bpmn:sequenceFlow id="F_02" sourceRef="Start_Telefon" targetRef="Task_Zadat" />
+    <bpmn:sequenceFlow id="F_03" sourceRef="Task_Zadat" targetRef="GW_Merge1" />
+    <bpmn:sequenceFlow id="F_04" sourceRef="Link_Catch" targetRef="GW_Merge1" />
+    <bpmn:sequenceFlow id="F_05" sourceRef="GW_Merge1" targetRef="Task_Overit" />
+    <bpmn:sequenceFlow id="F_06" sourceRef="Task_Overit" targetRef="GW_Volny" />
+    <bpmn:sequenceFlow id="F_07" name="ANO" sourceRef="GW_Volny" targetRef="Task_Podminky" />
+    <bpmn:sequenceFlow id="F_08" name="NE" sourceRef="GW_Volny" targetRef="Task_Nabidka" />
+    <bpmn:sequenceFlow id="F_09" sourceRef="Task_Podminky" targetRef="GW_Zaloha" />
+    <bpmn:sequenceFlow id="F_10" name="NE" sourceRef="GW_Zaloha" targetRef="GW_Merge2" />
+    <bpmn:sequenceFlow id="F_11" name="ANO" sourceRef="GW_Zaloha" targetRef="Task_VyzadatZalohu" />
+    <bpmn:sequenceFlow id="F_12" sourceRef="Task_VyzadatZalohu" targetRef="Recv_Uhrada" />
+    <bpmn:sequenceFlow id="F_13" sourceRef="Recv_Uhrada" targetRef="GW_Merge2" />
+    <bpmn:sequenceFlow id="F_14" sourceRef="Bnd_Uhrada" targetRef="Task_UvolnitSlot" />
+    <bpmn:sequenceFlow id="F_15" sourceRef="Task_UvolnitSlot" targetRef="End_Zaloha" />
+    <bpmn:sequenceFlow id="F_16" sourceRef="GW_Merge2" targetRef="Task_Zablokovat" />
+    <bpmn:sequenceFlow id="F_17" sourceRef="Task_Zablokovat" targetRef="Task_Potvrzeni" />
+    <bpmn:sequenceFlow id="F_18" sourceRef="Task_Potvrzeni" targetRef="GW_Ceka" />
+    <bpmn:sequenceFlow id="F_19" sourceRef="Task_Nabidka" targetRef="Recv_Vyber" />
+    <bpmn:sequenceFlow id="F_20" sourceRef="Recv_Vyber" targetRef="Link_Throw1" />
+    <bpmn:sequenceFlow id="F_21" sourceRef="Bnd_Vyber" targetRef="End_Nevznikla" />
+    <bpmn:sequenceFlow id="F_22" sourceRef="GW_Ceka" targetRef="Catch_Zmena" />
+    <bpmn:sequenceFlow id="F_23" sourceRef="Catch_Zmena" targetRef="Task_Uvolnit" />
+    <bpmn:sequenceFlow id="F_24" sourceRef="Task_Uvolnit" targetRef="Link_Throw2" />
+    <bpmn:sequenceFlow id="F_25" sourceRef="GW_Ceka" targetRef="Catch_Zruseni" />
+    <bpmn:sequenceFlow id="F_26" sourceRef="Catch_Zruseni" targetRef="Task_Storno" />
+    <bpmn:sequenceFlow id="F_27" sourceRef="Task_Storno" targetRef="PG_Split" />
+    <bpmn:sequenceFlow id="F_28" sourceRef="PG_Split" targetRef="Task_PotvrditZruseni" />
+    <bpmn:sequenceFlow id="F_29" sourceRef="PG_Split" targetRef="Task_Cekaci" />
+    <bpmn:sequenceFlow id="F_30" sourceRef="Task_PotvrditZruseni" targetRef="PG_Join" />
+    <bpmn:sequenceFlow id="F_31" sourceRef="Task_Cekaci" targetRef="PG_Join" />
+    <bpmn:sequenceFlow id="F_32" sourceRef="PG_Join" targetRef="End_Zruseno" />
+    <bpmn:sequenceFlow id="F_33" sourceRef="GW_Ceka" targetRef="Catch_Termin" />
+    <bpmn:sequenceFlow id="F_34" sourceRef="Catch_Termin" targetRef="Task_Prichod" />
+    <bpmn:sequenceFlow id="F_35" sourceRef="Bnd_Tolerance" targetRef="Task_Nedostavil" />
+    <bpmn:sequenceFlow id="F_36" sourceRef="Task_Nedostavil" targetRef="End_Nedostavil" />
+    <bpmn:sequenceFlow id="F_37" sourceRef="Task_Prichod" targetRef="Task_Sluzba" />
+    <bpmn:sequenceFlow id="F_38" sourceRef="Task_Sluzba" targetRef="Task_Platba" />
+    <bpmn:sequenceFlow id="F_39" sourceRef="Task_Platba" targetRef="Task_Uzavrit" />
+    <bpmn:sequenceFlow id="F_40" sourceRef="Task_Uzavrit" targetRef="End_Dokonceno" />
+    <bpmn:sequenceFlow id="F_41" sourceRef="Start_Mesic" targetRef="Task_Metriky" />
+    <bpmn:sequenceFlow id="F_42" sourceRef="Task_Metriky" targetRef="Task_Pravidla" />
+    <bpmn:sequenceFlow id="F_43" sourceRef="Task_Pravidla" targetRef="End_Pravidla" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_TOBE">
+    <bpmndi:BPMNPlane id="BPMNPlane_TOBE" bpmnElement="Collaboration_TOBE">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true"><dc:Bounds x="160" y="40" width="2940" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Barbershop_di" bpmnElement="Participant_Barbershop" isHorizontal="true"><dc:Bounds x="160" y="200" width="2940" height="940" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="190" y="200" width="2910" height="520" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Barber_di" bpmnElement="Lane_Barber" isHorizontal="true"><dc:Bounds x="190" y="720" width="2910" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Provozovatel_di" bpmnElement="Lane_Provozovatel" isHorizontal="true"><dc:Bounds x="190" y="940" width="2910" height="200" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Online_di" bpmnElement="Start_Online"><dc:Bounds x="272" y="362" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="240" y="401" width="100" height="44" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Link_Catch_di" bpmnElement="Link_Catch"><dc:Bounds x="472" y="272" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="368" y="275" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Merge1_di" bpmnElement="GW_Merge1" isMarkerVisible="true"><dc:Bounds x="465" y="355" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Overit_di" bpmnElement="Task_Overit"><dc:Bounds x="570" y="340" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Volny_di" bpmnElement="GW_Volny" isMarkerVisible="true"><dc:Bounds x="735" y="355" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="710" y="322" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Podminky_di" bpmnElement="Task_Podminky"><dc:Bounds x="850" y="340" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Zaloha_di" bpmnElement="GW_Zaloha" isMarkerVisible="true"><dc:Bounds x="1255" y="355" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1164" y="408" width="110" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Merge2_di" bpmnElement="GW_Merge2" isMarkerVisible="true"><dc:Bounds x="1615" y="355" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Zablokovat_di" bpmnElement="Task_Zablokovat"><dc:Bounds x="1720" y="340" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Potvrzeni_di" bpmnElement="Task_Potvrzeni"><dc:Bounds x="1850" y="340" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Ceka_di" bpmnElement="GW_Ceka"><dc:Bounds x="2015" y="355" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2046" y="408" width="75" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Zmena_di" bpmnElement="Catch_Zmena"><dc:Bounds x="2022" y="252" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2062" y="255" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Uvolnit_di" bpmnElement="Task_Uvolnit"><dc:Bounds x="1700" y="230" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Link_Throw2_di" bpmnElement="Link_Throw2"><dc:Bounds x="1622" y="252" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1585" y="291" width="110" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Termin_di" bpmnElement="Catch_Termin"><dc:Bounds x="2022" y="502" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2062" y="505" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Zruseni_di" bpmnElement="Catch_Zruseni"><dc:Bounds x="2152" y="362" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2125" y="401" width="90" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Storno_di" bpmnElement="Task_Storno"><dc:Bounds x="2250" y="340" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PG_Split_di" bpmnElement="PG_Split"><dc:Bounds x="2405" y="355" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PotvrditZruseni_di" bpmnElement="Task_PotvrditZruseni"><dc:Bounds x="2510" y="260" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Cekaci_di" bpmnElement="Task_Cekaci"><dc:Bounds x="2510" y="420" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PG_Join_di" bpmnElement="PG_Join"><dc:Bounds x="2665" y="355" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Zruseno_di" bpmnElement="End_Zruseno"><dc:Bounds x="2782" y="362" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2750" y="401" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Nabidka_di" bpmnElement="Task_Nabidka"><dc:Bounds x="770" y="480" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Recv_Vyber_di" bpmnElement="Recv_Vyber"><dc:Bounds x="910" y="480" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bnd_Vyber_di" bpmnElement="Bnd_Vyber"><dc:Bounds x="942" y="542" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="982" y="545" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Nevznikla_di" bpmnElement="End_Nevznikla"><dc:Bounds x="942" y="632" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="905" y="671" width="110" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Link_Throw1_di" bpmnElement="Link_Throw1"><dc:Bounds x="1082" y="502" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1045" y="469" width="110" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VyzadatZalohu_di" bpmnElement="Task_VyzadatZalohu"><dc:Bounds x="1290" y="480" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Recv_Uhrada_di" bpmnElement="Recv_Uhrada"><dc:Bounds x="1430" y="480" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bnd_Uhrada_di" bpmnElement="Bnd_Uhrada"><dc:Bounds x="1462" y="542" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1502" y="552" width="100" height="16" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UvolnitSlot_di" bpmnElement="Task_UvolnitSlot"><dc:Bounds x="1430" y="610" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Zaloha_di" bpmnElement="End_Zaloha"><dc:Bounds x="1582" y="632" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1535" y="671" width="130" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Nedostavil_di" bpmnElement="Task_Nedostavil"><dc:Bounds x="2150" y="610" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Nedostavil_di" bpmnElement="End_Nedostavil"><dc:Bounds x="2312" y="632" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2275" y="671" width="110" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Pripominka_di" bpmnElement="Sub_Pripominka" isExpanded="true"><dc:Bounds x="1000" y="212" width="320" height="124" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Start_di" bpmnElement="Sub_Start"><dc:Bounds x="1022" y="256" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="995" y="295" width="90" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Pripominka_di" bpmnElement="Task_Pripominka"><dc:Bounds x="1100" y="234" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_End_di" bpmnElement="Sub_End"><dc:Bounds x="1252" y="256" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Telefon_di" bpmnElement="Start_Telefon"><dc:Bounds x="332" y="782" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="295" y="821" width="110" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Zadat_di" bpmnElement="Task_Zadat"><dc:Bounds x="440" y="760" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Prichod_di" bpmnElement="Task_Prichod"><dc:Bounds x="1990" y="760" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bnd_Tolerance_di" bpmnElement="Bnd_Tolerance"><dc:Bounds x="2054" y="742" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2094" y="745" width="75" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sluzba_di" bpmnElement="Task_Sluzba"><dc:Bounds x="2180" y="760" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Platba_di" bpmnElement="Task_Platba"><dc:Bounds x="2320" y="760" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Uzavrit_di" bpmnElement="Task_Uzavrit"><dc:Bounds x="2460" y="760" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Dokonceno_di" bpmnElement="End_Dokonceno"><dc:Bounds x="2612" y="782" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2580" y="821" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DO_Zaznam_di" bpmnElement="DO_Zaznam"><dc:Bounds x="2492" y="862" width="36" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2532" y="872" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Mesic_di" bpmnElement="Start_Mesic"><dc:Bounds x="282" y="1042" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="255" y="1081" width="90" height="16" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Metriky_di" bpmnElement="Task_Metriky"><dc:Bounds x="390" y="1020" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Pravidla_di" bpmnElement="Task_Pravidla"><dc:Bounds x="540" y="1020" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Pravidla_di" bpmnElement="End_Pravidla"><dc:Bounds x="682" y="1042" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="645" y="1081" width="110" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DS_System_di" bpmnElement="DS_System"><dc:Bounds x="415" y="950" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="469" y="960" width="190" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Zapis_di" bpmnElement="Ann_Zapis"><dc:Bounds x="260" y="880" width="300" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Trias_di" bpmnElement="Ann_Trias"><dc:Bounds x="535" y="225" width="270" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Storno_di" bpmnElement="Ann_Storno"><dc:Bounds x="2220" y="215" width="240" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_01_di" bpmnElement="F_01"><di:waypoint x="308" y="380" /><di:waypoint x="465" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_02_di" bpmnElement="F_02"><di:waypoint x="368" y="800" /><di:waypoint x="440" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_03_di" bpmnElement="F_03"><di:waypoint x="490" y="760" /><di:waypoint x="490" y="405" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_04_di" bpmnElement="F_04"><di:waypoint x="490" y="308" /><di:waypoint x="490" y="355" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_05_di" bpmnElement="F_05"><di:waypoint x="515" y="380" /><di:waypoint x="570" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_06_di" bpmnElement="F_06"><di:waypoint x="670" y="380" /><di:waypoint x="735" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_07_di" bpmnElement="F_07"><di:waypoint x="785" y="380" /><di:waypoint x="850" y="380" /><bpmndi:BPMNLabel><dc:Bounds x="791" y="362" width="24" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_08_di" bpmnElement="F_08"><di:waypoint x="760" y="405" /><di:waypoint x="760" y="520" /><di:waypoint x="770" y="520" /><bpmndi:BPMNLabel><dc:Bounds x="766" y="411" width="24" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_09_di" bpmnElement="F_09"><di:waypoint x="950" y="380" /><di:waypoint x="1255" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_10_di" bpmnElement="F_10"><di:waypoint x="1305" y="380" /><di:waypoint x="1615" y="380" /><bpmndi:BPMNLabel><dc:Bounds x="1311" y="362" width="24" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_11_di" bpmnElement="F_11"><di:waypoint x="1280" y="405" /><di:waypoint x="1280" y="520" /><di:waypoint x="1290" y="520" /><bpmndi:BPMNLabel><dc:Bounds x="1286" y="411" width="24" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_12_di" bpmnElement="F_12"><di:waypoint x="1390" y="520" /><di:waypoint x="1430" y="520" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_13_di" bpmnElement="F_13"><di:waypoint x="1530" y="520" /><di:waypoint x="1640" y="520" /><di:waypoint x="1640" y="405" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_14_di" bpmnElement="F_14"><di:waypoint x="1480" y="578" /><di:waypoint x="1480" y="610" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_15_di" bpmnElement="F_15"><di:waypoint x="1530" y="650" /><di:waypoint x="1582" y="650" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_16_di" bpmnElement="F_16"><di:waypoint x="1665" y="380" /><di:waypoint x="1720" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_17_di" bpmnElement="F_17"><di:waypoint x="1820" y="380" /><di:waypoint x="1850" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_18_di" bpmnElement="F_18"><di:waypoint x="1950" y="380" /><di:waypoint x="2015" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_19_di" bpmnElement="F_19"><di:waypoint x="870" y="520" /><di:waypoint x="910" y="520" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_20_di" bpmnElement="F_20"><di:waypoint x="1010" y="520" /><di:waypoint x="1082" y="520" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_21_di" bpmnElement="F_21"><di:waypoint x="960" y="578" /><di:waypoint x="960" y="632" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_22_di" bpmnElement="F_22"><di:waypoint x="2040" y="355" /><di:waypoint x="2040" y="288" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_23_di" bpmnElement="F_23"><di:waypoint x="2022" y="270" /><di:waypoint x="1800" y="270" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_24_di" bpmnElement="F_24"><di:waypoint x="1700" y="270" /><di:waypoint x="1658" y="270" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_25_di" bpmnElement="F_25"><di:waypoint x="2065" y="380" /><di:waypoint x="2152" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_26_di" bpmnElement="F_26"><di:waypoint x="2188" y="380" /><di:waypoint x="2250" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_27_di" bpmnElement="F_27"><di:waypoint x="2350" y="380" /><di:waypoint x="2405" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_28_di" bpmnElement="F_28"><di:waypoint x="2430" y="355" /><di:waypoint x="2430" y="300" /><di:waypoint x="2510" y="300" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_29_di" bpmnElement="F_29"><di:waypoint x="2430" y="405" /><di:waypoint x="2430" y="460" /><di:waypoint x="2510" y="460" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_30_di" bpmnElement="F_30"><di:waypoint x="2610" y="300" /><di:waypoint x="2690" y="300" /><di:waypoint x="2690" y="355" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_31_di" bpmnElement="F_31"><di:waypoint x="2610" y="460" /><di:waypoint x="2690" y="460" /><di:waypoint x="2690" y="405" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_32_di" bpmnElement="F_32"><di:waypoint x="2715" y="380" /><di:waypoint x="2782" y="380" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_33_di" bpmnElement="F_33"><di:waypoint x="2040" y="405" /><di:waypoint x="2040" y="502" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_34_di" bpmnElement="F_34"><di:waypoint x="2040" y="538" /><di:waypoint x="2040" y="760" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_35_di" bpmnElement="F_35"><di:waypoint x="2072" y="742" /><di:waypoint x="2072" y="650" /><di:waypoint x="2150" y="650" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_36_di" bpmnElement="F_36"><di:waypoint x="2250" y="650" /><di:waypoint x="2312" y="650" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_37_di" bpmnElement="F_37"><di:waypoint x="2090" y="800" /><di:waypoint x="2180" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_38_di" bpmnElement="F_38"><di:waypoint x="2280" y="800" /><di:waypoint x="2320" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_39_di" bpmnElement="F_39"><di:waypoint x="2420" y="800" /><di:waypoint x="2460" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_40_di" bpmnElement="F_40"><di:waypoint x="2560" y="800" /><di:waypoint x="2612" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_41_di" bpmnElement="F_41"><di:waypoint x="318" y="1060" /><di:waypoint x="390" y="1060" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_42_di" bpmnElement="F_42"><di:waypoint x="490" y="1060" /><di:waypoint x="540" y="1060" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_43_di" bpmnElement="F_43"><di:waypoint x="640" y="1060" /><di:waypoint x="682" y="1060" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_44_di" bpmnElement="F_44"><di:waypoint x="1058" y="274" /><di:waypoint x="1100" y="274" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_45_di" bpmnElement="F_45"><di:waypoint x="1200" y="274" /><di:waypoint x="1252" y="274" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Online_di" bpmnElement="MF_Online"><di:waypoint x="290" y="110" /><di:waypoint x="290" y="362" /><bpmndi:BPMNLabel><dc:Bounds x="195" y="125" width="92" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Telefon_di" bpmnElement="MF_Telefon"><di:waypoint x="350" y="110" /><di:waypoint x="350" y="782" /><bpmndi:BPMNLabel><dc:Bounds x="356" y="125" width="120" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Nabidka_di" bpmnElement="MF_Nabidka"><di:waypoint x="820" y="480" /><di:waypoint x="820" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="715" y="125" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Vyber_di" bpmnElement="MF_Vyber"><di:waypoint x="960" y="110" /><di:waypoint x="960" y="480" /><bpmndi:BPMNLabel><dc:Bounds x="966" y="125" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Pripominka_di" bpmnElement="MF_Pripominka"><di:waypoint x="1150" y="234" /><di:waypoint x="1150" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="1156" y="125" width="110" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Odkaz_di" bpmnElement="MF_Odkaz"><di:waypoint x="1340" y="480" /><di:waypoint x="1340" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="1346" y="125" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Uhrada_di" bpmnElement="MF_Uhrada"><di:waypoint x="1480" y="110" /><di:waypoint x="1480" y="480" /><bpmndi:BPMNLabel><dc:Bounds x="1486" y="125" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Potvrzeni_di" bpmnElement="MF_Potvrzeni"><di:waypoint x="1900" y="340" /><di:waypoint x="1900" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="1790" y="125" width="105" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Zmena_di" bpmnElement="MF_Zmena"><di:waypoint x="2040" y="110" /><di:waypoint x="2040" y="252" /><bpmndi:BPMNLabel><dc:Bounds x="2046" y="125" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Zruseni_di" bpmnElement="MF_Zruseni"><di:waypoint x="2170" y="110" /><di:waypoint x="2170" y="362" /><bpmndi:BPMNLabel><dc:Bounds x="2176" y="125" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_PotvrzeniZruseni_di" bpmnElement="MF_PotvrzeniZruseni"><di:waypoint x="2560" y="260" /><di:waypoint x="2560" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="2566" y="125" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Platba_di" bpmnElement="MF_Platba"><di:waypoint x="3040" y="110" /><di:waypoint x="3040" y="740" /><di:waypoint x="2370" y="740" /><di:waypoint x="2370" y="760" /><bpmndi:BPMNLabel><dc:Bounds x="2935" y="125" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_Metriky_di" bpmnElement="DIA_Metriky"><di:waypoint x="440" y="1000" /><di:waypoint x="440" y="1020" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_Uzavrit_di" bpmnElement="DOA_Uzavrit"><di:waypoint x="2510" y="840" /><di:waypoint x="2510" y="862" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_Zapis_di" bpmnElement="Assoc_Zapis"><di:waypoint x="490" y="840" /><di:waypoint x="490" y="880" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_Trias_di" bpmnElement="Assoc_Trias"><di:waypoint x="900" y="340" /><di:waypoint x="805" y="285" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_Storno_di" bpmnElement="Assoc_Storno"><di:waypoint x="2300" y="340" /><di:waypoint x="2300" y="275" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

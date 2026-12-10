@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" id="Definitions_Barbershop_DMN" name="Pravidla rezervací barbershopu" namespace="http://camunda.org/schema/1.0/dmn">
+
+  <decision id="Decision_PodminkyRezervace" name="Podmínky rezervace">
+    <decisionTable id="DecisionTable_Podminky" hitPolicy="FIRST">
+      <input id="Input_NoShow" label="Nedostavení se za posledních 12 měsíců (počet)">
+        <inputExpression id="InputExpression_NoShow" typeRef="number">
+          <text>noShowCount</text>
+        </inputExpression>
+      </input>
+      <input id="Input_Predstih" label="Předstih rezervace (dny)">
+        <inputExpression id="InputExpression_Predstih" typeRef="number">
+          <text>bookedAheadDays</text>
+        </inputExpression>
+      </input>
+      <output id="Output_Zaloha" label="Záloha" name="zaloha" typeRef="string" />
+      <rule id="Rule_P1">
+        <description>Opakované nedostavení se: vyšší záloha</description>
+        <inputEntry id="UnaryTests_P1a"><text>&gt;= 2</text></inputEntry>
+        <inputEntry id="UnaryTests_P1b"><text></text></inputEntry>
+        <outputEntry id="LiteralExpression_P1"><text>"Záloha 200 Kč"</text></outputEntry>
+      </rule>
+      <rule id="Rule_P2">
+        <description>Jedno předchozí nedostavení se: základní záloha</description>
+        <inputEntry id="UnaryTests_P2a"><text>1</text></inputEntry>
+        <inputEntry id="UnaryTests_P2b"><text></text></inputEntry>
+        <outputEntry id="LiteralExpression_P2"><text>"Záloha 100 Kč"</text></outputEntry>
+      </rule>
+      <rule id="Rule_P3">
+        <description>Rezervace s velkým předstihem: vyšší riziko zapomenutí</description>
+        <inputEntry id="UnaryTests_P3a"><text></text></inputEntry>
+        <inputEntry id="UnaryTests_P3b"><text>&gt; 14</text></inputEntry>
+        <outputEntry id="LiteralExpression_P3"><text>"Záloha 100 Kč"</text></outputEntry>
+      </rule>
+      <rule id="Rule_P4">
+        <description>Spolehlivý zákazník s krátkým předstihem: bez zálohy</description>
+        <inputEntry id="UnaryTests_P4a"><text></text></inputEntry>
+        <inputEntry id="UnaryTests_P4b"><text></text></inputEntry>
+        <outputEntry id="LiteralExpression_P4"><text>"Bez zálohy"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+
+  <decision id="Decision_StornoPodminky" name="Storno podmínky">
+    <decisionTable id="DecisionTable_Storno" hitPolicy="FIRST">
+      <input id="Input_Hodiny" label="Hodin do termínu v okamžiku zrušení">
+        <inputExpression id="InputExpression_Hodiny" typeRef="number">
+          <text>hoursToAppointment</text>
+        </inputExpression>
+      </input>
+      <input id="Input_ZalohaZaplacena" label="Záloha zaplacena">
+        <inputExpression id="InputExpression_ZalohaZaplacena" typeRef="boolean">
+          <text>depositPaid</text>
+        </inputExpression>
+      </input>
+      <output id="Output_Vysledek" label="Výsledek zrušení" name="stornoVysledek" typeRef="string" />
+      <rule id="Rule_S1">
+        <description>Zrušení včas: záloha se vrací, slot se nabídne čekací listině</description>
+        <inputEntry id="UnaryTests_S1a"><text>&gt;= 3</text></inputEntry>
+        <inputEntry id="UnaryTests_S1b"><text></text></inputEntry>
+        <outputEntry id="LiteralExpression_S1"><text>"Zrušeno včas, záloha se vrací"</text></outputEntry>
+      </rule>
+      <rule id="Rule_S2">
+        <description>Pozdní zrušení se zaplacenou zálohou: záloha propadá</description>
+        <inputEntry id="UnaryTests_S2a"><text>&lt; 3</text></inputEntry>
+        <inputEntry id="UnaryTests_S2b"><text>true</text></inputEntry>
+        <outputEntry id="LiteralExpression_S2"><text>"Pozdní zrušení, záloha propadá"</text></outputEntry>
+      </rule>
+      <rule id="Rule_S3">
+        <description>Pozdní zrušení bez zálohy: bez poplatku, ale zapsat do historie zákazníka</description>
+        <inputEntry id="UnaryTests_S3a"><text>&lt; 3</text></inputEntry>
+        <inputEntry id="UnaryTests_S3b"><text>false</text></inputEntry>
+        <outputEntry id="LiteralExpression_S3"><text>"Pozdní zrušení, zapsat do historie zákazníka"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_Barbershop">
+      <dmndi:DMNShape id="DMNShape_Podminky" dmnElementRef="Decision_PodminkyRezervace">
+        <dc:Bounds height="80" width="180" x="150" y="100" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_Storno" dmnElementRef="Decision_StornoPodminky">
+        <dc:Bounds height="80" width="180" x="400" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>
