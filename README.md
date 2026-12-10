@@ -1,0 +1,2 @@
+# barbershopprojekt
+Projekt na OMO
